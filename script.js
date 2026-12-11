@@ -1,6 +1,11 @@
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Smooth scrolling (Lenis) — skipped for visitors who prefer reduced motion
+  if (window.Lenis && !reduce) {
+    window.lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: { offset: -80 } });
+  }
+
   // Hero entrance
   requestAnimationFrame(() => document.body.classList.add('loaded'));
 
