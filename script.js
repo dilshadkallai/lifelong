@@ -4,31 +4,17 @@
   // Hero entrance
   requestAnimationFrame(() => document.body.classList.add('loaded'));
 
-  // Mobile menu (fullscreen overlay)
+  // Mobile menu
   const nav = document.querySelector('.nav');
   const menuBtn = document.querySelector('.nav-menu');
-  const menu = document.getElementById('menu');
-  const setMenu = open => {
-    nav.classList.toggle('open', open);
-    menu.classList.toggle('open', open);
-    document.body.classList.toggle('menu-open', open);
+  menuBtn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', open);
-    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    menu.setAttribute('aria-hidden', !open);
-  };
-  menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-
-  // Floating booking button (mobile): after the hero, hidden over the footer
-  const floatCta = document.querySelector('.float-cta');
-  const heroEl = document.querySelector('.hero');
-  const footEl = document.querySelector('.foot');
-  const updateFloat = () => {
-    const pastHero = heroEl.getBoundingClientRect().bottom < 0;
-    const atFoot = footEl.getBoundingClientRect().top < innerHeight - 40;
-    floatCta.classList.toggle('show', pastHero && !atFoot && !menu.classList.contains('open'));
-  };
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+  });
+  nav.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => {
+    nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); menuBtn.textContent = 'Menu';
+  }));
 
   // Marquee
   const brands = ['Morpheus8', 'Lutronic XERF', 'DERIVE ULTRA+', 'Juvéderm', 'Sculptra', 'Botox®'];
@@ -46,13 +32,11 @@
     ['Sculptra', 'Injectables · Collagen', 'Gradual lift for face and body', 'sculptra-face-body', ['#F1E4D6', '#B194CC']]
   ];
   const CDN = 'https://cdn.prod.website-files.com/69d40aa69e26141512630d95/';
-  const photos = {"Morpheus8": "69d40aa69e26141512630ee3_AdobeStock_1201305871.webp", "XERF": "69d40aa69e26141512630ee4_AdobeStock_523647483%20(1).webp", "Juvéderm": "69d424600e8b0fd5753bcd31_AdobeStock_201727927.webp", "Botox": "69fcc57e0420021a83833b06_IMG_6193.JPG", "Sculptra": "69d41b5720747b0d33a7d053_AdobeStock_541310273.webp", "DERIVE": "./room-consult.jpg", "Microneedling": "./room-treatment.jpg"};
-  const src = p => p.startsWith('./') ? p : CDN + p;
+  const photos = {"Morpheus8": "69d40aa69e26141512630ee3_AdobeStock_1201305871.webp", "XERF": "69d40aa69e26141512630ee4_AdobeStock_523647483%20(1).webp", "Juvéderm": "69d424600e8b0fd5753bcd31_AdobeStock_201727927.webp", "Botox": "69fcc57e0420021a83833b06_IMG_6193.JPG", "Sculptra": "69d41b5720747b0d33a7d053_AdobeStock_541310273.webp"};
   const list = document.querySelector('.index');
-  list.innerHTML = treatments.map(([name, cat, desc, slug, grad], i) => `
+  list.innerHTML = treatments.map(([name, cat, desc, slug], i) => `
     <li${i === 2 ? ' class="active"' : ''} data-i="${i}">
       <a href="https://lifelongaesthetics.com/services/${slug}">
-        <span class="thumb" style="background:${photos[name] ? `url('${src(photos[name])}') center/cover, ` : ''}linear-gradient(150deg, ${grad[0]}, ${grad[1]})" aria-hidden="true"></span>
         <span class="n">${String(i + 1).padStart(2, '0')}</span>
         <span class="name">${name}</span>
         <span class="meta"><small>${cat}</small><p>${desc}</p></span>
@@ -69,7 +53,7 @@
     rows.forEach(r => r.classList.toggle('active', +r.dataset.i === i));
     const [name, , , , [a, b]] = treatments[i];
     const ph = photos[name];
-    cursorImg.style.background = ph ? `url("${src(ph)}") center/cover, ${a}` : `linear-gradient(150deg, ${a}, ${b})`;
+    cursorImg.style.background = ph ? `url("${CDN}${ph}") center/cover, ${a}` : `linear-gradient(150deg, ${a}, ${b})`;
     cursorLabel.textContent = ph ? name : `Photo placeholder · ${name}`;
   };
   const follow = () => {
@@ -87,7 +71,7 @@
     if (reduce) { cx = tx; cy = ty; cursorImg.style.left = cx + 'px'; cursorImg.style.top = cy + 'px'; return; }
     if (!raf) raf = requestAnimationFrame(follow);
   });
-  Object.values(photos).forEach(p => { const i = new Image(); i.src = src(p); });
+  Object.values(photos).forEach(p => { const i = new Image(); i.src = CDN + p; });
   setActive(2);
 
   // Manifesto: split into words, reveal as you scroll
@@ -114,9 +98,9 @@
   let ticking = false;
   addEventListener('scroll', () => {
     if (ticking) return; ticking = true;
-    requestAnimationFrame(() => { revealWords(); parallax(); updateFloat(); ticking = false; });
+    requestAnimationFrame(() => { revealWords(); parallax(); ticking = false; });
   }, { passive: true });
-  revealWords(); parallax(); updateFloat();
+  revealWords(); parallax();
 
   // Reveal on scroll
   const revealTargets = document.querySelectorAll('.stats div, .steps div, .spot-stats div, .principles div, .foot-grid div, .story, .concierge, .big, .doctor-name, .spot-title, .foot-cta h2');
